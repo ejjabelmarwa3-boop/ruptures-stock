@@ -1,0 +1,8 @@
+# Airflow garde ses dépendances ; le code ML vit dans son propre venv /home/airflow/ml
+FROM apache/airflow:3.2.2-python3.12
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends openjdk-17-jre-headless git procps \
+    && rm -rf /var/lib/apt/lists/*
+USER airflow
+COPY requirements.txt /tmp/requirements.txt
+RUN python -m venv /home/airflow/ml && /home/airflow/ml/bin/pip install --no-cache-dir -r /tmp/requirements.txt

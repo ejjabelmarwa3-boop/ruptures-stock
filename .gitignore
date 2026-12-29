@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+.env
+mlflow.db
+mlruns/
+mlartifacts/
+data/processed/
+data/validated.flag
+metrics/drift*
+logs/
+spark-warehouse/
+dvc-storage/

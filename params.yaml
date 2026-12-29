@@ -1,0 +1,16 @@
+data:
+  seed: 42
+  stores: 5
+  products: 20
+  history_days: 90
+train:
+  seed: 42
+  n_trials: 12
+  target_recall: 0.95      # recall visé pour choisir le seuil (sur la validation)
+gate:
+  min_recall: 0.85         # une rupture manquée coûte cher
+  min_precision: 0.18      # environ 3 fois le taux de base (6,5 %)
+drift:
+  window_hours: 168        # 7 jours simulés de production
+  min_rows: 2000
+  max_drifted_share: 0.3

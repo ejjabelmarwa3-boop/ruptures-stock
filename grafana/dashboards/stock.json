@@ -1,0 +1,148 @@
+{
+ "uid": "stock",
+ "title": "Ruptures de stock",
+ "refresh": "5s",
+ "timezone": "browser",
+ "time": {
+  "from": "now-15m",
+  "to": "now"
+ },
+ "schemaVersion": 39,
+ "panels": [
+  {
+   "id": 1,
+   "title": "Débit (événements par 10 s)",
+   "type": "timeseries",
+   "datasource": {
+    "type": "mysql",
+    "uid": "mysql"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "mysql",
+      "uid": "mysql"
+     },
+     "format": "time_series",
+     "rawQuery": true,
+     "rawSql": "SELECT FROM_UNIXTIME(FLOOR(UNIX_TIMESTAMP(processed_at)/10)*10) AS time, COUNT(*) AS evenements FROM sales_events WHERE $__timeFilter(processed_at) GROUP BY 1 ORDER BY 1"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "title": "Prédictions et alertes",
+   "type": "timeseries",
+   "datasource": {
+    "type": "mysql",
+    "uid": "mysql"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 0,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "mysql",
+      "uid": "mysql"
+     },
+     "format": "time_series",
+     "rawQuery": true,
+     "rawSql": "SELECT FROM_UNIXTIME(FLOOR(UNIX_TIMESTAMP(processed_at)/10)*10) AS time, COUNT(*) AS predictions, SUM(alert) AS alertes FROM predictions WHERE $__timeFilter(processed_at) GROUP BY 1 ORDER BY 1"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "title": "Alertes en cours",
+   "type": "stat",
+   "datasource": {
+    "type": "mysql",
+    "uid": "mysql"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 8,
+    "w": 6,
+    "h": 6
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "mysql",
+      "uid": "mysql"
+     },
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT SUM(alert) AS alertes FROM predictions WHERE sim_hour = (SELECT MAX(sim_hour) FROM predictions)"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "title": "Part des colonnes ayant dérivé",
+   "type": "timeseries",
+   "datasource": {
+    "type": "mysql",
+    "uid": "mysql"
+   },
+   "gridPos": {
+    "x": 6,
+    "y": 8,
+    "w": 18,
+    "h": 6
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "mysql",
+      "uid": "mysql"
+     },
+     "format": "time_series",
+     "rawQuery": true,
+     "rawSql": "SELECT checked_at AS time, drifted_share FROM drift_history WHERE $__timeFilter(checked_at) ORDER BY 1"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "title": "Produits à réapprovisionner (par magasin, priorité décroissante)",
+   "type": "table",
+   "datasource": {
+    "type": "mysql",
+    "uid": "mysql"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 14,
+    "w": 24,
+    "h": 12
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "mysql",
+      "uid": "mysql"
+     },
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT store_id AS magasin, product_id AS produit, ROUND(proba,3) AS risque, stock, ROUND(cover_h,1) AS couverture_h, incoming_qty AS en_commande, hours_to_delivery AS livraison_dans_h FROM predictions WHERE sim_hour = (SELECT MAX(sim_hour) FROM predictions) AND alert = 1 ORDER BY store_id, proba DESC"
+    }
+   ]
+  }
+ ]
+}
