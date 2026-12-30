@@ -1,0 +1,64 @@
+schema: '2.0'
+stages:
+  validate:
+    cmd: python -m src.validate_data
+    deps:
+    - path: data/raw/sales.csv
+      hash: md5
+      md5: 33ddf515ccc0411d31f220ab59737652
+      size: 12153856
+    - path: src/validate_data.py
+      hash: md5
+      md5: 9c5433c579f44a7456189d00fcfc38ce
+      size: 1100
+    outs:
+    - path: data/validated.flag
+      hash: md5
+      md5: 444bcb3a3fcf8389296c49467f27e1d6
+      size: 2
+  features:
+    cmd: python -m src.build_features
+    deps:
+    - path: data/raw/sales.csv
+      hash: md5
+      md5: 33ddf515ccc0411d31f220ab59737652
+      size: 12153856
+    - path: data/validated.flag
+      hash: md5
+      md5: 444bcb3a3fcf8389296c49467f27e1d6
+      size: 2
+    - path: src/build_features.py
+      hash: md5
+      md5: f43f39e0dfdf854659120e201d5e5918
+      size: 782
+    - path: src/features.py
+      hash: md5
+      md5: cd2ebe5f450dc541d710c73b550ca935
+      size: 2758
+    outs:
+    - path: data/processed/features.parquet
+      hash: md5
+      md5: de831b0ba2089e37718882b71d738840
+      size: 3755714
+  train:
+    cmd: python -m src.train
+    deps:
+    - path: data/processed/features.parquet
+      hash: md5
+      md5: de831b0ba2089e37718882b71d738840
+      size: 3755714
+    - path: src/train.py
+      hash: md5
+      md5: af3a804c5ff768dc3560c0bcb469b182
+      size: 5136
+    params:
+      params.yaml:
+        train:
+          seed: 42
+          n_trials: 12
+          target_recall: 0.95
+    outs:
+    - path: metrics/metrics.json
+      hash: md5
+      md5: 3763c5167f4f878ffdad7e1fe07d5198
+      size: 174

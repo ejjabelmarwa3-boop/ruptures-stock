@@ -1,0 +1,171 @@
+{
+ "uid": "api",
+ "title": "API et performance du mod\u00e8le",
+ "refresh": "5s",
+ "time": {
+  "from": "now-15m",
+  "to": "now"
+ },
+ "schemaVersion": 39,
+ "panels": [
+  {
+   "id": 1,
+   "title": "Requ\u00eates par seconde",
+   "type": "timeseries",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "reqps"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "sum by (endpoint,status) (rate(api_requests_total[1m]))"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "title": "Latence p95",
+   "type": "timeseries",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 0,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "histogram_quantile(0.95, sum by (le) (rate(api_latency_seconds_bucket[1m])))"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "title": "M\u00e9moire de l'API",
+   "type": "timeseries",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 8,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "bytes"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "process_resident_memory_bytes{job=\"api\"}"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "title": "CPU de l'API",
+   "type": "timeseries",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 8,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "rate(process_cpu_seconds_total{job=\"api\"}[1m])"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "title": "Performance r\u00e9elle du mod\u00e8le",
+   "type": "stat",
+   "datasource": {
+    "type": "mysql",
+    "uid": "mysql"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 16,
+    "w": 24,
+    "h": 7
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "/.*/"
+    }
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "mysql",
+      "uid": "mysql"
+     },
+     "format": "table",
+     "rawQuery": true,
+     "rawSql": "SELECT ROUND(SUM(p.alert=1 AND t.mini=0)/NULLIF(SUM(t.mini=0),0),3) AS rappel,\n ROUND(SUM(p.alert=1 AND t.mini=0)/NULLIF(SUM(p.alert),0),3) AS precision_alertes,\n COUNT(*) AS predictions_verifiees\nFROM (SELECT sim_hour, store_id, product_id, MIN(stock) OVER w AS mini, COUNT(*) OVER w AS n\n      FROM sales_events WHERE sim_hour > (SELECT MAX(sim_hour) FROM sales_events) - 216\n      WINDOW w AS (PARTITION BY store_id, product_id ORDER BY sim_hour\n                   ROWS BETWEEN 1 FOLLOWING AND 48 FOLLOWING)) t\nJOIN predictions p ON p.sim_hour=t.sim_hour AND p.store_id=t.store_id AND p.product_id=t.product_id\nWHERE p.stock>0 AND t.n=48"
+    }
+   ]
+  }
+ ]
+}

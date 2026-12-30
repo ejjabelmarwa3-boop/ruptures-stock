@@ -2,4 +2,4 @@
     analytics = false
     remote = storage
 ['remote "storage"']
-    url = ../../dvc-storage
+    url = ../dvc-storage

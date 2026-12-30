@@ -15,6 +15,7 @@ HORIZON_H = 48
 def spark_session(app: str, extra: dict | None = None) -> SparkSession:
     builder = (SparkSession.builder.appName(app)
                .config("spark.sql.shuffle.partitions", "4")
+               .config("spark.hadoop.fs.defaultFS", "file:///")
                .config("spark.driver.memory", "2g")
                .config("spark.ui.showConsoleProgress", "false"))
     for key, value in (extra or {}).items():

@@ -1,0 +1,21 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    image: ruptures-api
+    command: uvicorn src.api:app --host 0.0.0.0 --port 8000
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      DB_URL: mysql+pymysql://stock:stock@mysql:3306/stock
+      MLFLOW_DISABLE_TELEMETRY: "true"
+    ports: ["8000:8000"]
+    depends_on:
+      mysql: {condition: service_healthy}
+      mlflow: {condition: service_healthy}
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    ports: ["9090:9090"]
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro

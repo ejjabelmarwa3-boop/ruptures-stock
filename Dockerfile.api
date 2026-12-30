@@ -1,0 +1,3 @@
+FROM ruptures-app
+RUN pip install --no-cache-dir fastapi uvicorn prometheus-client
+COPY src/api.py src/api.py

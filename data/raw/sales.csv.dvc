@@ -1,0 +1,5 @@
+outs:
+- md5: 33ddf515ccc0411d31f220ab59737652
+  size: 12153856
+  hash: md5
+  path: sales.csv
