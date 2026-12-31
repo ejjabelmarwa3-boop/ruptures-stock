@@ -8,7 +8,7 @@ train:
   n_trials: 12
   target_recall: 0.95      # recall visé pour choisir le seuil (sur la validation)
 gate:
-  min_recall: 0.85         # une rupture manquée coûte cher
+  min_recall: 0.99         # une rupture manquée coûte cher
   min_precision: 0.18      # environ 3 fois le taux de base (6,5 %)
 drift:
   window_hours: 168        # 7 jours simulés de production
